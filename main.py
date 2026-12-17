@@ -1,5 +1,6 @@
 from dashboard import Dashboard
 from modelle import Modul, Pruefungsleistung, Pruefungstyp, Semester, Studiengang
+from datenverwaltung import Datenverwaltung
 
 
 class Hauptprogramm:
@@ -17,8 +18,8 @@ class Hauptprogramm:
         semester.modul_hinzufuegen(Modul("Programmierung", 5, offen))
 
         studiengang.semester_hinzufuegen(semester)
-
-        Dashboard().zeige_uebersicht(studiengang)
+        Datenverwaltung().speichern(studiengang)
+        Dashboard().zeige_uebersicht(Datenverwaltung().laden())
 
 
 if __name__ == "__main__":
