@@ -66,6 +66,33 @@ class Studiengang:
         """Fügt dem Studiengang ein Semester hinzu."""
         self.semester.append(semester)
 
+    def berechne_notendurchschnitt(self) -> Optional[float]:
+        """Berechnet den ECTS-gewichteten Durchschnitt aller bewerteten Prüfungen."""
+        summe = 0.0
+        ects_summe = 0
+        for semester in self.semester:
+            for modul in semester.module:
+                if modul.pruefungsleistung.ist_bewertet():
+                    summe += modul.pruefungsleistung.note * modul.ects
+                    ects_summe += modul.ects
+        if ects_summe == 0:
+            return None
+        return summe / ects_summe
+
+    def berechne_fortschritt(self) -> float:
+        """Berechnet in Prozent, wie viele der ECTS-Punkte bereits bestanden sind."""
+        gesamt_ects = 0
+        erreichte_ects = 0
+        for semester in self.semester:
+            for modul in semester.module:
+                gesamt_ects += modul.ects
+                pruefung = modul.pruefungsleistung
+                if pruefung.ist_bewertet() and pruefung.note <= 4.0:
+                    erreichte_ects += modul.ects
+        if gesamt_ects == 0:
+            return 0.0
+        return erreichte_ects / gesamt_ects * 100
+
 
 if __name__ == "__main__":
     p = Pruefungsleistung(Pruefungstyp.KLAUSUR, "15.02.2026", 2.3)
@@ -74,4 +101,6 @@ if __name__ == "__main__":
     s.modul_hinzufuegen(m)
     sg = Studiengang("B. Sc. Cyber Security", 6)
     sg.semester_hinzufuegen(s)
+    print(sg.berechne_notendurchschnitt())
+    print(sg.berechne_fortschritt())
     print(sg)
